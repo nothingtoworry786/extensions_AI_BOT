@@ -1,0 +1,55 @@
+{
+  "name": "jarvis-ai-research-assistant",
+  "version": "1.0.0",
+  "description": "AI-powered browser companion for research, learning, and coding",
+  "author": "Jarvis AI",
+  "license": "MIT",
+  "scripts": {
+    "dev": "plasmo dev",
+    "build": "plasmo build",
+    "package": "plasmo package",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@mozilla/readability": "^0.6.0",
+    "framer-motion": "^12.39.0",
+    "lucide-react": "0.303.0",
+    "plasmo": "0.84.0",
+    "react": "18.2.0",
+    "react-dom": "18.2.0",
+    "react-markdown": "8.0.7",
+    "rehype-highlight": "6.0.0",
+    "remark-gfm": "3.0.1",
+    "zustand": "4.4.7"
+  },
+  "devDependencies": {
+    "@types/chrome": "0.0.254",
+    "@types/node": "20.10.4",
+    "@types/react": "18.2.43",
+    "@types/react-dom": "18.2.17",
+    "autoprefixer": "10.4.16",
+    "postcss": "8.4.32",
+    "tailwindcss": "3.3.6",
+    "typescript": "5.3.3"
+  },
+  "manifest": {
+    "name": "Jarvis AI Assistant",
+    "description": "Your AI-powered research companion",
+    "version": "1.0.0",
+    "manifest_version": 3,
+    "permissions": [
+      "storage",
+      "activeTab",
+      "tabs",
+      "scripting",
+      "sidePanel",
+      "clipboardRead",
+      "identity"
+    ],
+    "host_permissions": [
+      "http://localhost:8000/*",
+      "https://*/*",
+      "http://*/*"
+    ]
+  }
+}

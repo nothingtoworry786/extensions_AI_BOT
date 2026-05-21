@@ -1,0 +1,73 @@
+version: "3.8"
+
+services:
+  # ── Backend API ──
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: jarvis-backend
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=postgresql+asyncpg://jarvis:jarvis@postgres:5432/jarvis
+      - DATABASE_URL_SYNC=postgresql+psycopg2://jarvis:jarvis@postgres:5432/jarvis
+      - GROQ_API_KEY=${GROQ_API_KEY:-}
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+      - JWT_SECRET_KEY=${JWT_SECRET_KEY:-change-me-in-production}
+      - DEBUG=true
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ./backend:/app
+    restart: unless-stopped
+    networks:
+      - jarvis-network
+
+  # ── PostgreSQL Database with pgvector ──
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: jarvis-postgres
+    environment:
+      POSTGRES_USER: jarvis
+      POSTGRES_PASSWORD: jarvis
+      POSTGRES_DB: jarvis
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./backend/alembic/init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U jarvis"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+    networks:
+      - jarvis-network
+
+  # ── Frontend (Browser Extension Dev Server) ──
+  # Note: For development, run 'npm run dev' locally in browser-extension/
+  # This is only for optional hosting of the built extension assets
+  frontend:
+    image: nginx:alpine
+    container_name: jarvis-frontend
+    ports:
+      - "3000:80"
+    volumes:
+      - ./browser-extension/build:/usr/share/nginx/html:ro
+    depends_on:
+      - backend
+    profiles:
+      - production
+    restart: unless-stopped
+    networks:
+      - jarvis-network
+
+volumes:
+  postgres_data:
+
+networks:
+  jarvis-network:
+    driver: bridge
